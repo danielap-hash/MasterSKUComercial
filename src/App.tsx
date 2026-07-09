@@ -138,6 +138,33 @@ export default function App() {
   };
 
   const [selectedProductForReplenishment, setSelectedProductForReplenishment] = useState<Product | null>(null);
+  const [scannedProduct, setScannedProduct] = useState<Product | null>(null);
+
+  // Keep scannedProduct synced with the latest data from the products list (Firestore live snapshot)
+  useEffect(() => {
+    if (products.length > 0) {
+      if (scannedProduct) {
+        const updated = products.find(p => p.codigoProducto === scannedProduct.codigoProducto);
+        if (updated) {
+          if (
+            updated.compraTotal !== scannedProduct.compraTotal ||
+            updated.ventaTotal !== scannedProduct.ventaTotal ||
+            updated.precioLista !== scannedProduct.precioLista ||
+            updated.descripcion !== scannedProduct.descripcion ||
+            JSON.stringify(updated.ventasBreakdown) !== JSON.stringify(scannedProduct.ventasBreakdown) ||
+            updated.fotoBase64 !== scannedProduct.fotoBase64 ||
+            updated.comentarioCorto !== scannedProduct.comentarioCorto
+          ) {
+            setScannedProduct(updated);
+          }
+        } else {
+          setScannedProduct(products[0]);
+        }
+      } else {
+        setScannedProduct(products[0]);
+      }
+    }
+  }, [products]);
 
   // Cart state - synchronized per-user in Firestore
   const [savedQuantities, setSavedQuantities] = useState<Record<string, number>>({});
@@ -686,7 +713,12 @@ export default function App() {
               exit={{ x: 150, opacity: 0 }}
               transition={{ duration: 0.25, ease: "easeInOut" }}
             >
-              <SkuScanner products={mainProducts} onSelectProduct={handleSelectProductForReplenishment} />
+              <SkuScanner 
+                products={mainProducts} 
+                selectedProduct={scannedProduct}
+                onSelectProduct={handleSelectProductForReplenishment} 
+                onSelectScannedProduct={setScannedProduct}
+              />
             </motion.div>
           )}
 
