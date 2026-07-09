@@ -23,7 +23,8 @@ import {
   CircleUser,
   XCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -593,7 +594,18 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
+            <button
+              onClick={() => {
+                window.location.reload();
+              }}
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white transition-all cursor-pointer font-sans active:scale-95"
+              title="Sincronizar y forzar recarga de base de datos"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-indigo-400 hover:rotate-180 transition-transform duration-500" />
+              <span className="font-sans font-bold text-[11px] tracking-wider uppercase">Sincronizar</span>
+            </button>
+
+            <div className="flex items-center gap-1 border-l border-slate-800 pl-3">
               <Wifi className="w-4 h-4 text-emerald-400" />
               <span className="text-emerald-400 font-bold">ONLINE</span>
             </div>
@@ -632,8 +644,8 @@ export default function App() {
           <button
             onClick={() => {
               setActiveTab('replenishment');
-              // Clear temporary selection when navigating manually
-              setSelectedProductForReplenishment(null);
+              // Set the selected product for replenishment to the currently scanned product from Consulta Rápida
+              setSelectedProductForReplenishment(scannedProduct);
             }}
             className={`py-4 px-6 font-bold text-sm uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all relative outline-none ${
               activeTab === 'replenishment'
